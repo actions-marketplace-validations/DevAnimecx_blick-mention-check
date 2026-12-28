@@ -1,0 +1,30 @@
+name: Blick Mention Check
+description: Score a site's AI-answer readiness (llms.txt, schema, sitemap, meta) out of 100
+author: DevAnimecx
+branding:
+  icon: check-circle
+  color: purple
+inputs:
+  url:
+    description: Site URL to check, e.g. https://example.com
+    required: true
+  min-score:
+    description: Minimum passing score (0-100); the step fails below it
+    required: false
+    default: "50"
+outputs:
+  score:
+    description: AI-answer readiness score (0-100)
+    value: ${{ steps.check.outputs.score }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.x"
+    - id: check
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+      run: python "${{ github.action_path }}/check.py"
